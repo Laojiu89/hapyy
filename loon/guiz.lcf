@@ -83,25 +83,28 @@ Talkatone = select,默认代理,美国手动节点,美国自动策略,img-url = 
 FINAL,漏网之鱼
 
 [Remote Rule]
-https://kelee.one/Tool/Loon/Lsr/SpeedtestInternational.lsr, policy=Speedtest, tag=Speedtest, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/GitHub/GitHub.list, policy=GitHub, tag=GitHub, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Cloudflare/Cloudflare.list, policy=Cloudflare, tag=Cloudflare, enabled=true
+https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Reject/Tracking.list, policy=REJECT, tag=隐私拦截, enabled=true
+https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge.list, policy=REJECT, tag=秋风广告规则, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Speedtest_rules_6431e293aaca07be.list, policy=Speedtest, tag=Speedtest, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/GitHub_rules_02fb1aed89680882.list, policy=GitHub, tag=GitHub, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Cloudflare_rules_0b5a777a5d47686a.list, policy=Cloudflare, tag=Cloudflare, enabled=true
 https://github.com/QuixoticHeart/rule-set/raw/refs/heads/ruleset/stash/talkatone.list, policy=Talkatone, tag=Talkatone, enabled=true
-https://rule.kelee.one/Loon/Facebook.lsr, policy=Facebook, tag=Facebook, enabled=true
-https://rule.kelee.one/Loon/Whatsapp.lsr, policy=Whatsapp, tag=Whatsapp, enabled=true
-https://kelee.one/Tool/Loon/Lsr/TikTok.lsr, policy=Tiktok, tag=TikTok, enabled=true
-https://rule.kelee.one/Loon/Twitter.lsr, policy=Twitter, tag=Twitter, enabled=true
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/YouTube.list, policy=YouTube, tag=Youtube, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Telegram/Telegram.list, policy=电报消息, tag=Telegram, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Instagram/Instagram.list, policy=Instagram, tag=Instagram, enabled=true
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Google.list, policy=Gemin, tag=Genmini, enabled=true
-https://rule.kelee.one/Loon/OpenAI.lsr, policy=ChatGPT, tag=ChatGPT, enabled=true
-https://kelee.one/Tool/Loon/Lsr/AI.lsr, policy=人工智能, tag=AI.lsr, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Google/Google.list, policy=Google, tag=Google分流, enabled=true
-https://rule.kelee.one/Loon/Proxy.lsr, policy=国外网站, tag=Proxy, enabled=true
-https://rule.kelee.one/Loon/Lan.lsr, policy=DIRECT, tag=国内局域网, enabled=true
-https://rule.kelee.one/Loon/ChinaMax.lsr, policy=DIRECT, tag=国内域名, enabled=true
-https://rule.kelee.one/Loon/ChinaASN.lsr, policy=DIRECT, tag=国内ASN, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Facebook_rules_d466caed63d7550c.list, policy=Facebook, tag=Facebook, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Whatsapp_rules_a176cc536b62182d.list, policy=Whatsapp, tag=Whatsapp, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/TikTok_rules_f1418ba5f368c034.list, policy=Tiktok, tag=TikTok, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Twitter_rules_0924ca0971e18745.list, policy=Twitter, tag=Twitter, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/YouTube_rules_329ca26de78c21fe.list, policy=YouTube, tag=Youtube, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Telegram_rules_4acef626d1aec7ca.list, policy=电报消息, tag=Telegram, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Instagram_rules_7a25b214a1a8549b.list, policy=Instagram, tag=Instagram, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Gemini_rules_8da136e527c6fa11.list, policy=Gemin, tag=Genmini, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/OpenAI_rules_f362ba1006ae0e0c.list, policy=ChatGPT, tag=ChatGPT, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/GlobalAI_rules_7591fffa97b1e679.list, policy=人工智能, tag=AI.lsr, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Google_rules_0804a8c31c599a1e.list, policy=Google, tag=Google分流, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ProxyLite/ProxyLite.list, policy=国外网站, tag=Proxy, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Lan_rules_a7096f98ad43c9dc.list, policy=DIRECT, tag=国内局域网, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/Apple_rules_50be57f093bd1fff.list, policy=DIRECT, tag=Apple, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax.list, tag=国内域名, enabled=true
+https://magicrule.pages.dev/data/_shared/artifacts/ChinaASN_rules_4404b37b2d7a7437.list, policy=DIRECT, tag=国内ASN, enabled=true
 https://kelee.one/Tool/Loon/Lsr/REGION_SPLITTER.lsr, policy=DIRECT, tag=geoip, enabled=true
 
 [Host]
