@@ -1,0 +1,42 @@
+#!name=百度网盘
+#!desc=过滤百度网盘广告，解锁部分 SVIP 功能。
+#!author=loon
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c2/31/cd/c231cd31-1d3b-7d88-9c31-699f7518b405/AppIcon-0-0-1x_U007ephone-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
+#!homepage=https://pan.baidu.com/
+#!version=2026-12-05.8
+#!openUrl=https://apps.apple.com/app/id547166701
+
+[Rewrite]
+
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getconfig\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/act\/api\/activityentry\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adv\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/plugin\/get\?/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/feed\/kingkongdistrict\?/i then response.json.jq(".data.data |= map(select(.type != \"novel\" and .type != \"shortplay\" and .type != \"print\" and .type != \"job_hunt\"))")
+request if ${url} ~= /^https?:\/\/.*baidu\.com\/rest\/.*\/membership\/proxy\/guide/i then reject(200)
+request if ${url} ~= /^https?:\/\/pan\.baidu\.com\/act\/v\d\/(bchannel|welfare)\/list/i then reject(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/feed\/hotlist/i then reject(200)
+request if ${url} ~= /^https?:\/\/.*zhangyuyidong\.cn\/api\/zysdk/i then reject(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/queryintent\/queryhint/i then reject(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/coins\/center\/notice/i then reject(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/recommend\/shortseries\/list/i then reject_dict(200)
+
+[Script]
+
+# > 百度网盘去广告
+http-response ^https?:\/\/afd\.baidu\.com\/afd\/entry script-path=https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@main/loonchajian/baidu/bdpan.ads.js, requires-body=true, timeout=10, tag=[百度网盘]移除广告推广
+http-response ^https:\/\/pan\.baidu\.com\/rest\/.*\/membership\/user\?method=gamecenter script-path=https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@main/loonchajian/baidu/bdpan.ads.js, requires-body=true, timeout=10, tag=[百度网盘]移除游戏广告
+http-response ^https:\/\/pan\.baidu\.com\/feed\/cardinfos script-path=https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@main/loonchajian/baidu/bdpan.ads.js, requires-body=true, timeout=10, tag=[百度网盘]移除首页信息流广告
+
+# > 百度网盘 SVIP 解锁
+http-request ^https:\/\/pan\.baidu\.com\/api\/streaming\?app_id=\d+&type=M3U8_HQ_1080 script-path=https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@main/loonchajian/baidu/bdpan.unlock.js, timeout=10, tag=[百度网盘]倍速播放
+http-response ^https:\/\/pan\.baidu\.com\/rest\/.*\/membership\/user script-path=https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@main/loonchajian/baidu/bdpan.unlock.js, requires-body=true, timeout=10, tag=[百度网盘]倍速播放
+
+# > 百度网盘会员权益
+http-response ^https?:\/\/pan\.baidu\.com\/(act\/.+\/(activityentry|bchannel|cardwelfare|skin)|rest\/.+\/(membership\/user|pcs\/adv)|feed\/cardinfos|api\/(user\/getinfo|quota|loginstatus|account\/getprivilege)|buy\/ad\/conf|wap\/vip|coins\/taskcenter\/homensr) script-path=https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@main/loonchajian/baidu/bdcloud.js, requires-body=true, timeout=10, tag=[百度网盘]会员权益
+
+[mitm]
+
+hostname = pan.baidu.com, afd.baidu.com
