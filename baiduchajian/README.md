@@ -17,8 +17,8 @@ https://raw.githubusercontent.com/Laojiu89/hapyy/main/baiduchajian/BaiduNetdisk.
 
 ## 内容
 
-- `[rewrite_local]` 18 条规则：去广告 15 条、SVIP 解锁 2 条、会员权益 1 条
-- `[Rewrite]` 14 条新语法规则：拦截推广、开屏、热搜、短剧等请求，过滤首页金刚区
+- `[Rewrite]` 26 条规则：去广告拦截 12 条（经典写法）+ 新语法规则 14 条
+- `[Script]` 6 个脚本：去广告 3 个、SVIP 解锁 2 个、会员权益 1 个
 - `[mitm]` hostname：pan.baidu.com, afd.baidu.com
 
 ## 来源
