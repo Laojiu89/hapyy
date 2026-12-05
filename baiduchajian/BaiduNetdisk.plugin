@@ -1,9 +1,10 @@
 #!name=百度网盘
 #!desc=过滤百度网盘广告，解锁部分 SVIP 功能。
 #!author=loon
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c2/31/cd/c231cd31-1d3b-7d88-9c31-699f7518b405/AppIcon-0-0-1x_U007ephone-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
 #!homepage=https://pan.baidu.com/
-#!version=2026-12-05.2
-#!openUrl=https://github.com/Laojiu89/hapyy/tree/main/baiduchajian
+#!version=2026-12-05.3
+#!openUrl=https://apps.apple.com/app/id547166701
 
 [Rewrite]
 
