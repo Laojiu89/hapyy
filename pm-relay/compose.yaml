@@ -7,15 +7,12 @@
 #   2. 按下面注释把 environment 里的占位值改成自己的
 #   3. 首次启动要登录一次(输手机号+验证码):
 #        docker compose run --rm pm-relay
-#      看到两个「已登录」后 Ctrl+C;或把旧机器 data/ 里的
-#      relay.session/bot.session/state3.json 拷过来可跳过登录
 #   4. 正式启动: docker compose up -d
 #      日常启动/停止/重启在 Docker 界面点按钮即可,不用 SSH
 #
 # 注意:填好真实值后本文件含密钥,权限设 600,不要发给别人、
 #       不要进 GitHub、截图不要截到里面的值。
 #       改完配置后 docker compose up -d 重建生效。
-#       同一账号同一时间只能跑一个实例,旧实例先停掉再启动新的。
 # ============================================================
 services:
   pm-relay:
@@ -56,6 +53,6 @@ services:
       PM_RELAY_VERIFY_TIMEOUT: "600"
       # 验证关键词:陌生人回复这个词也能通过验证;留空 "" 则只认表情包/GIF
       PM_RELAY_VERIFY_KEYWORD: "your_verify_keyword"
-    # data 文件夹:登录会话和状态文件放这里,程序自动生成维护,不用手动填;换机器把整个 data/ 拷走即可
+    # data 文件夹:登录会话和状态文件放这里,程序自动生成维护,不用手动填
     volumes:
       - ./data:/data
