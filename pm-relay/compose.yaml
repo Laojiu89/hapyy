@@ -1,47 +1,61 @@
-# pm-relay Docker 部署(飞牛 NAS)
+# ============================================================
+# pm-relay Docker 配置(账号/密钥/代理全部填在这一份文件里)
 #
-# 账号、密钥、代理全部填在下面 environment 里,一处填完;
-# data/ 文件夹里只放登录会话和状态文件(relay.session / bot.session /
-# state3.json,程序自己生成维护,不用手动填)。
-# 注意:这个 yaml 里有密钥,文件权限设 600,不要发给别人、不要进 GitHub。
+# 新机器搭建步骤:
+#   1. 建 pm-relay 文件夹,把本文件放进去改名为 docker-compose.yml,
+#      同目录建 data/ 空文件夹
+#   2. 按下面注释把 environment 里的占位值改成自己的
+#   3. 首次启动要登录一次(输手机号+验证码):
+#        docker compose run --rm pm-relay
+#      看到两个「已登录」后 Ctrl+C;或把旧机器 data/ 里的
+#      relay.session/bot.session/state3.json 拷过来可跳过登录
+#   4. 正式启动: docker compose up -d
+#      日常启动/停止/重启在 Docker 界面点按钮即可,不用 SSH
 #
-# 用法:
-#   1. 在飞牛上建独立文件夹,例如 /vol1/1000/pm-relay/
-#   2. 把本文件放进去改名为 docker-compose.yml,同目录建 data/ 文件夹
-#   3. 把下面 environment 里的占位值改成你自己的
-#   4. docker compose up -d
-# 全新安装没有会话时,先交互式跑一次登录:
-#   docker compose run --rm pm-relay   (输手机号+验证码,登录成功后 Ctrl+C)
-#   docker compose up -d
-#
-# 注意:同一账号同一时间只能跑一个实例。原来用 systemd 跑的,
-# 切换前先停掉旧服务,避免两个实例共用会话冲突、重复转发。
+# 注意:填好真实值后本文件含密钥,权限设 600,不要发给别人、
+#       不要进 GitHub、截图不要截到里面的值。
+#       改完配置后 docker compose up -d 重建生效。
+#       同一账号同一时间只能跑一个实例,旧实例先停掉再启动新的。
+# ============================================================
 services:
   pm-relay:
+    # 镜像地址(GitHub 自动构建),不用改
     image: ghcr.io/laojiu89/pm-relay:latest
+    # 容器名字,随便起,默认 pm-relay
     container_name: pm-relay
+    # 开机/崩溃自动重启,保持 unless-stopped
     restart: unless-stopped
-    # host 网络:代理填 127.0.0.1 或局域网地址都能连;
-    # 本服务只主动外连 Telegram,不监听任何端口。
+    # host 网络:代理填局域网地址才能连通,保持 host;
+    # 本服务只主动外连 Telegram,不监听任何端口
     network_mode: host
-    # 飞牛管理员账号的 uid:gid,让容器能读写 data/ 里的文件;
-    # 如果你的 data/ 属主不是 1000:1001,改成实际的。
+    # 运行身份 uid:gid,飞牛管理员是 1000:1001;换机器改成 data/ 属主
     user: "1000:1001"
+    # ---------- 下面是账号配置,一处填完 ----------
     environment:
+      # 数据目录(容器内路径),不要改
       PM_RELAY_DATA_DIR: /data
+      # 时区,保持 Asia/Shanghai
       TZ: Asia/Shanghai
-      # ---- 账号(必填)----
+      # Telegram API ID:去 my.telegram.org 登录后申请,一串数字
       PM_RELAY_API_ID: "12345678"
+      # Telegram API Hash:和上面 API ID 一起申请的,一串字母数字
       PM_RELAY_API_HASH: "your_api_hash_here"
+      # 机器人 Token:找 @BotFather 创建机器人后给的,格式 数字:字母
       PM_RELAY_BOT_TOKEN: "123456789:your_bot_token_here"
+      # 机器人 ID:就是上面 Token 冒号前面的那串数字
       PM_RELAY_BOT_ID: "123456789"
+      # 机器人用户名:不带 @,例如 Laojiu8888bot
       PM_RELAY_BOT_USERNAME: "your_bot_username"
+      # 话题群 ID:-100 开头的数字。建群后打开「话题」功能、把机器人拉进群设为管理员;群 ID 把群里任意消息转发给 @userinfobot 查询
       PM_RELAY_GROUP_ID: "-1000000000000"
-      # ---- 代理(不需要就留空)----
+      # 代理地址:格式 http://IP:端口;不需要代理就留空 ""
       PM_RELAY_PROXY: "http://192.168.50.1:23456"
-      # ---- 陌生人验证 ----
+      # 陌生人模式:verify=先验证(发表情包或关键词)才放行;report=不验证直接转发
       PM_RELAY_STRANGER_MODE: "verify"
+      # 验证等待秒数:600=10 分钟,超时作废
       PM_RELAY_VERIFY_TIMEOUT: "600"
+      # 验证关键词:陌生人回复这个词也能通过验证;留空 "" 则只认表情包/GIF
       PM_RELAY_VERIFY_KEYWORD: "your_verify_keyword"
+    # data 文件夹:登录会话和状态文件放这里,程序自动生成维护,不用手动填;换机器把整个 data/ 拷走即可
     volumes:
       - ./data:/data
