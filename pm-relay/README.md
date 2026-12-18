@@ -18,7 +18,7 @@ ghcr.io/laojiu89/pm-relay:latest
 
 1. 在飞牛上建独立文件夹,例如 `/vol1/1000/pm-relay/`,把本目录的 `compose.yaml` 放进去改名为 `docker-compose.yml`,同目录建 `data/` 文件夹。
 2. 编辑 `docker-compose.yml`,把 `environment` 里的占位值改成你自己的:`PM_RELAY_API_ID`、`PM_RELAY_API_HASH`、`PM_RELAY_BOT_TOKEN`、`PM_RELAY_BOT_ID`、`PM_RELAY_BOT_USERNAME`、`PM_RELAY_GROUP_ID`、代理 `PM_RELAY_PROXY`、验证设置等。这个文件里有密钥,权限设 600,不要发给别人、不要进 GitHub。
-3. 从旧部署迁移的,把 `relay.session`、`bot.session`、`state3.json` 拷进 `data/`;全新安装没有会话的,先交互式跑一次登录:`docker compose run --rm pm-relay`,按提示输入手机号和验证码,两个账号都登录成功后 Ctrl+C。
+3. 首次启动先交互式登录一次:`docker compose run --rm pm-relay`,按提示输入手机号和验证码,两个账号都登录成功后 Ctrl+C。
 4. 启动:
 
    ```bash
@@ -31,10 +31,8 @@ ghcr.io/laojiu89/pm-relay:latest
 
 注意:
 
-- 同一账号同一时间只能跑一个实例。原来用 systemd 跑的,切换前先停掉旧服务,避免两个实例共用会话冲突、重复转发。
 - `compose.yaml` 用了 host 网络,这样代理填 127.0.0.1 或局域网地址照常能连;本服务只主动外连 Telegram,不监听端口。
 - 容器以 `1000:1001`(飞牛管理员)身份运行以便读写 `data/`;属主不同就改 `compose.yaml` 里的 `user`。
-- 也可以不用环境变量、改用旧式配置文件:把 `relay.json`、`api.json`、`bot-token.txt` 放进 `data/`(参考 `data.example/`),环境变量优先于文件。
 
 ## 文件说明
 
@@ -43,6 +41,5 @@ ghcr.io/laojiu89/pm-relay:latest
 - `spam_filter.py` — 垃圾私聊打分
 - `Dockerfile` / `requirements.txt` — 镜像构建
 - `compose.yaml` — 飞牛部署示例
-- `data.example/` — 配置文件示例(占位值)
 
-配置、状态、会话所在目录由环境变量 `PM_RELAY_DATA_DIR` 指定(Docker 里是 `/data`);不设时与代码同目录,兼容原来的 systemd 部署方式。
+状态、会话所在目录由环境变量 `PM_RELAY_DATA_DIR` 指定(Docker 里是 `/data`,对应宿主机 `data/` 文件夹)。
