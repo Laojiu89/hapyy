@@ -9,7 +9,7 @@ pm-relay 机器人版(单程序):一个进程里同时登录你的账号(userbot
   - 媒体经"转发给对方账号再重发"中转(保真),中转消息随即删除,不留痕
   - 两个客户端在同一进程内直接传话,不再走私聊协议,你看不到传话消息
 
-配置: 数据目录 relay.json(默认与代码同目录,Docker 时由 PM_RELAY_DATA_DIR 指定) {group_id, api_config, bot_id, bot_username}
+配置: 优先环境变量 PM_RELAY_* (Docker 时填在 compose yaml 里);或数据目录 relay.json {group_id, api_config, bot_id, bot_username}
       可选: quarantine_topic_title(隔离话题标题,默认 "🗑 垃圾消息")、
       ad_threshold(广告判定阈值,默认 3)、ad_block_threshold(高分自动拉黑阈值,默认 6)、
       dm_enabled(默认开)、siy_enabled(默认开)、
@@ -101,17 +101,53 @@ def telethon_proxy(url):
     }
 
 cfg = load_json(CONFIG_PATH, {})
+
+# 环境变量配置(Docker 部署时账号/代理等全部填在 compose yaml 的 environment 里,
+# 一处填完,不用再维护 relay.json/api.json/bot-token.txt;env 优先于文件)。
+# 支持:PM_RELAY_GROUP_ID / PM_RELAY_BOT_ID / PM_RELAY_BOT_USERNAME /
+# PM_RELAY_PROXY(留空=不走代理) / PM_RELAY_STRANGER_MODE /
+# PM_RELAY_VERIFY_TIMEOUT / PM_RELAY_VERIFY_KEYWORD /
+# PM_RELAY_QUARANTINE_TITLE / PM_RELAY_AD_THRESHOLD /
+# PM_RELAY_AD_BLOCK_THRESHOLD / PM_RELAY_DM_ENABLED / PM_RELAY_SIY_ENABLED /
+# PM_RELAY_IGNORE_IDS(逗号分隔) / PM_RELAY_API_ID / PM_RELAY_API_HASH /
+# PM_RELAY_BOT_TOKEN
+def _env_cfg():
+    def _bool(v):
+        return str(v).strip().lower() in ("1", "true", "yes", "on")
+    mapping = [
+        ("PM_RELAY_GROUP_ID", "group_id", int),
+        ("PM_RELAY_BOT_ID", "bot_id", int),
+        ("PM_RELAY_BOT_USERNAME", "bot_username", str),
+        ("PM_RELAY_STRANGER_MODE", "stranger_mode", str),
+        ("PM_RELAY_VERIFY_TIMEOUT", "verify_timeout", int),
+        ("PM_RELAY_VERIFY_KEYWORD", "verify_keyword", str),
+        ("PM_RELAY_QUARANTINE_TITLE", "quarantine_topic_title", str),
+        ("PM_RELAY_AD_THRESHOLD", "ad_threshold", int),
+        ("PM_RELAY_AD_BLOCK_THRESHOLD", "ad_block_threshold", int),
+        ("PM_RELAY_DM_ENABLED", "dm_enabled", _bool),
+        ("PM_RELAY_SIY_ENABLED", "siy_enabled", _bool),
+    ]
+    for env_name, key, cast in mapping:
+        if env_name in os.environ and os.environ[env_name] != "":
+            cfg[key] = cast(os.environ[env_name])
+    if "PM_RELAY_PROXY" in os.environ:
+        cfg["proxy"] = os.environ["PM_RELAY_PROXY"] or None
+    if os.environ.get("PM_RELAY_IGNORE_IDS"):
+        cfg["ignore_ids"] = [int(x) for x in os.environ["PM_RELAY_IGNORE_IDS"].split(",") if x.strip()]
+
+
+_env_cfg()
 PROXY_URL = cfg.get("proxy")
 TELETHON_PROXY = telethon_proxy(PROXY_URL)
 GROUP_ID = cfg.get("group_id")
 if not GROUP_ID:
-    sys.exit("relay.json 里缺少 group_id")
+    sys.exit("缺少 group_id(填 PM_RELAY_GROUP_ID 或 relay.json)")
 BOT_ID = int(cfg.get("bot_id", 0))
 if not BOT_ID:
-    sys.exit("relay.json 里缺少 bot_id")
+    sys.exit("缺少 bot_id(填 PM_RELAY_BOT_ID 或 relay.json)")
 BOT_USERNAME = cfg.get("bot_username", "")
 if not BOT_USERNAME:
-    sys.exit("relay.json 里缺少 bot_username")
+    sys.exit("缺少 bot_username(填 PM_RELAY_BOT_USERNAME 或 relay.json)")
 
 def _api_config_path():
     """api_config 可以是绝对路径,也可以只写文件名(在数据目录里找)。
@@ -132,18 +168,20 @@ def _api_config_path():
 
 
 mibot_cfg = load_json(_api_config_path(), {})
-API_ID = mibot_cfg.get("api_id")
-API_HASH = mibot_cfg.get("api_hash")
+API_ID = os.environ.get("PM_RELAY_API_ID") or mibot_cfg.get("api_id")
+API_HASH = os.environ.get("PM_RELAY_API_HASH") or mibot_cfg.get("api_hash")
 if not API_ID or not API_HASH:
-    sys.exit("读不到 api_id/api_hash,请确认 api_config 路径正确")
+    sys.exit("读不到 api_id/api_hash(填 PM_RELAY_API_ID/PM_RELAY_API_HASH 或 api.json)")
 
-try:
-    with open(TOKEN_PATH, "r", encoding="utf-8") as f:
-        BOT_TOKEN = f.read().strip()
-except FileNotFoundError:
-    sys.exit("缺少 bot-token.txt")
+BOT_TOKEN = (os.environ.get("PM_RELAY_BOT_TOKEN") or "").strip()
 if not BOT_TOKEN:
-    sys.exit("bot-token.txt 是空的")
+    try:
+        with open(TOKEN_PATH, "r", encoding="utf-8") as f:
+            BOT_TOKEN = f.read().strip()
+    except FileNotFoundError:
+        sys.exit("缺少 bot token(填 PM_RELAY_BOT_TOKEN 或 bot-token.txt)")
+if not BOT_TOKEN:
+    sys.exit("bot token 是空的")
 
 IGNORE_IDS = DEFAULT_IGNORE | set(cfg.get("ignore_ids", []))
 

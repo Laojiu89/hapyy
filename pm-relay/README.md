@@ -14,36 +14,27 @@ ghcr.io/laojiu89/pm-relay:latest
 
 ## 在飞牛上用 Docker 跑
 
-1. 在飞牛上建文件夹,例如 `/vol1/1000/docker/pm-relay/`,把本目录的 `compose.yaml` 放进去,同目录建 `data/` 文件夹。
-2. 把下面这些文件放进 `data/`(参考 `data.example/` 里的示例格式;从旧部署迁移的直接原样拷过来):
+账号、密钥、代理全部填在 compose yaml 的 `environment` 里,一处填完;`data/` 文件夹只放登录会话和状态文件,程序自己维护,不用手动填。
 
-   | 文件 | 说明 |
-   | --- | --- |
-   | `relay.json` | 群 ID、机器人、代理等配置 |
-   | `api.json` | `api_id` / `api_hash` |
-   | `bot-token.txt` | 机器人 token |
-   | `relay.session` | 本人账号会话 |
-   | `bot.session` | 机器人会话 |
-   | `state3.json` | 话题/黑名单等状态(可没有,首次运行自动生成) |
-
-3. 启动:
+1. 在飞牛上建独立文件夹,例如 `/vol1/1000/pm-relay/`,把本目录的 `compose.yaml` 放进去改名为 `docker-compose.yml`,同目录建 `data/` 文件夹。
+2. 编辑 `docker-compose.yml`,把 `environment` 里的占位值改成你自己的:`PM_RELAY_API_ID`、`PM_RELAY_API_HASH`、`PM_RELAY_BOT_TOKEN`、`PM_RELAY_BOT_ID`、`PM_RELAY_BOT_USERNAME`、`PM_RELAY_GROUP_ID`、代理 `PM_RELAY_PROXY`、验证设置等。这个文件里有密钥,权限设 600,不要发给别人、不要进 GitHub。
+3. 从旧部署迁移的,把 `relay.session`、`bot.session`、`state3.json` 拷进 `data/`;全新安装没有会话的,先交互式跑一次登录:`docker compose run --rm pm-relay`,按提示输入手机号和验证码,两个账号都登录成功后 Ctrl+C。
+4. 启动:
 
    ```bash
-   cd /vol1/1000/docker/pm-relay
-   docker compose pull
+   cd /vol1/1000/pm-relay
    docker compose up -d
    docker compose logs -f
    ```
 
-4. 更新镜像:`docker compose pull && docker compose up -d`。
+5. 更新镜像:`docker compose pull && docker compose up -d`(飞牛直拉 GHCR 可能超时,拉不动时走代理拉取/中转导入)。
 
 注意:
 
 - 同一账号同一时间只能跑一个实例。原来用 systemd 跑的,切换前先停掉旧服务,避免两个实例共用会话冲突、重复转发。
-- `compose.yaml` 用了 host 网络,这样 `relay.json` 里配的代理(127.0.0.1 或局域网地址)照常能连;本服务只主动外连 Telegram,不监听端口。
+- `compose.yaml` 用了 host 网络,这样代理填 127.0.0.1 或局域网地址照常能连;本服务只主动外连 Telegram,不监听端口。
 - 容器以 `1000:1001`(飞牛管理员)身份运行以便读写 `data/`;属主不同就改 `compose.yaml` 里的 `user`。
-- 全新安装没有现成会话时,先交互式跑一次完成登录再常驻:
-  `docker compose run --rm pm-relay`,按提示输入手机号和验证码,看到两个账号都登录成功后 Ctrl+C,再 `docker compose up -d`。
+- 也可以不用环境变量、改用旧式配置文件:把 `relay.json`、`api.json`、`bot-token.txt` 放进 `data/`(参考 `data.example/`),环境变量优先于文件。
 
 ## 文件说明
 

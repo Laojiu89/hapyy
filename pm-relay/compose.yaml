@@ -1,16 +1,18 @@
 # pm-relay Docker 部署(飞牛 NAS)
 #
+# 账号、密钥、代理全部填在下面 environment 里,一处填完;
+# data/ 文件夹里只放登录会话和状态文件(relay.session / bot.session /
+# state3.json,程序自己生成维护,不用手动填)。
+# 注意:这个 yaml 里有密钥,文件权限设 600,不要发给别人、不要进 GitHub。
+#
 # 用法:
-#   1. 在飞牛上建文件夹,例如 /vol1/1000/docker/pm-relay/
-#   2. 把本文件放进去,同目录建 data/ 文件夹
-#   3. 密钥和账号文件只放 data/ 里(不要进 GitHub、不要进镜像):
-#        data/relay.json      群/机器人/代理等配置
-#        data/api.json        api_id / api_hash
-#        data/bot-token.txt   机器人 token
-#        data/relay.session   你的账号会话
-#        data/bot.session     机器人会话
-#        data/state3.json     话题/黑名单等状态(可没有,首次运行自动生成)
-#   4. docker compose pull && docker compose up -d
+#   1. 在飞牛上建独立文件夹,例如 /vol1/1000/pm-relay/
+#   2. 把本文件放进去改名为 docker-compose.yml,同目录建 data/ 文件夹
+#   3. 把下面 environment 里的占位值改成你自己的
+#   4. docker compose up -d
+# 全新安装没有会话时,先交互式跑一次登录:
+#   docker compose run --rm pm-relay   (输手机号+验证码,登录成功后 Ctrl+C)
+#   docker compose up -d
 #
 # 注意:同一账号同一时间只能跑一个实例。原来用 systemd 跑的,
 # 切换前先停掉旧服务,避免两个实例共用会话冲突、重复转发。
@@ -19,7 +21,7 @@ services:
     image: ghcr.io/laojiu89/pm-relay:latest
     container_name: pm-relay
     restart: unless-stopped
-    # host 网络:relay.json 里配的代理(127.0.0.1 或局域网地址)照常能连;
+    # host 网络:代理填 127.0.0.1 或局域网地址都能连;
     # 本服务只主动外连 Telegram,不监听任何端口。
     network_mode: host
     # 飞牛管理员账号的 uid:gid,让容器能读写 data/ 里的文件;
@@ -28,5 +30,18 @@ services:
     environment:
       PM_RELAY_DATA_DIR: /data
       TZ: Asia/Shanghai
+      # ---- 账号(必填)----
+      PM_RELAY_API_ID: "12345678"
+      PM_RELAY_API_HASH: "your_api_hash_here"
+      PM_RELAY_BOT_TOKEN: "123456789:your_bot_token_here"
+      PM_RELAY_BOT_ID: "123456789"
+      PM_RELAY_BOT_USERNAME: "your_bot_username"
+      PM_RELAY_GROUP_ID: "-1000000000000"
+      # ---- 代理(不需要就留空)----
+      PM_RELAY_PROXY: "http://192.168.50.1:23456"
+      # ---- 陌生人验证 ----
+      PM_RELAY_STRANGER_MODE: "verify"
+      PM_RELAY_VERIFY_TIMEOUT: "600"
+      PM_RELAY_VERIFY_KEYWORD: "your_verify_keyword"
     volumes:
       - ./data:/data
