@@ -25,7 +25,7 @@ services:
     # host 网络:代理填局域网地址才能连通,保持 host;
     # 本服务只主动外连 Telegram,不监听任何端口
     network_mode: host
-    # 运行身份 uid:gid,飞牛管理员是 1000:1001;换机器改成 data/ 属主
+    # 运行身份 uid:gid,飞牛管理员是 1000:1001;改成 data/ 文件夹属主的 uid:gid
     user: "1000:1001"
     # ---------- 下面是账号配置,一处填完 ----------
     environment:
