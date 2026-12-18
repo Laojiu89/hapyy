@@ -1,0 +1,40 @@
+name: pm-relay docker image
+
+# pm-relay/ 下的代码或 Dockerfile 一更新,就自动构建镜像并推送到 GHCR:
+#   ghcr.io/laojiu89/pm-relay:latest
+# 镜像里只有代码和依赖,不含任何密钥/配置/会话(见 pm-relay/.dockerignore)。
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pm-relay/**"
+      - ".github/workflows/pm-relay-docker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./pm-relay
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/laojiu89/pm-relay:latest
+            ghcr.io/laojiu89/pm-relay:${{ github.sha }}
