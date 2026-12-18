@@ -1,0 +1,14 @@
+# 密钥/配置/会话/状态永远不进镜像
+data/
+data.example/
+*.session
+*.session-journal
+relay.json
+api.json
+tg-api.json
+bot-token.txt
+state3.json
+__pycache__/
+*.pyc
+compose.yaml
+README.md

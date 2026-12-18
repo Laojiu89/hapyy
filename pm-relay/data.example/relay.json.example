@@ -1,0 +1,1 @@
+{"group_id": -1000000000000, "api_config": "api.json", "bot_id": 123456789, "bot_username": "your_bot_username", "proxy": "http://127.0.0.1:7890", "stranger_mode": "verify", "verify_timeout": 600, "verify_keyword": "your_verify_keyword"}

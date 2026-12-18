@@ -1,0 +1,11 @@
+# 密钥/配置/会话/状态只放飞牛本地文件夹,永远不进仓库
+data/
+*.session
+*.session-journal
+relay.json
+api.json
+tg-api.json
+bot-token.txt
+state3.json
+__pycache__/
+*.pyc

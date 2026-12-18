@@ -1,0 +1,2 @@
+telethon==1.45.0
+python-socks[asyncio]==2.8.2
