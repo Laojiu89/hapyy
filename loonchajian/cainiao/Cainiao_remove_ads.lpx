@@ -9,7 +9,7 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Cainiao.png
-#!date=2026-12-19 20:14:00
+#!date=2026-12-19 20:20:00
 
 [Rewrite]
 request if ${url} ~= /^https:\/\/nbcps-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn/i then reject(404)
@@ -27,5 +27,19 @@ response if ${url} ~= /^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\
 
 response if ${url} ~= /^https:\/\/tenant1-bff-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.bff\.engine\.station\.capcaity/i then response.json.jq("del(.data.model.config[\"1412\"])")
 
+request if ${url} ~= /^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.adx\.flyad\.getad/i then reject_dict(200)
+
+request if ${url} ~= /^https:\/\/(guide-acs\.m\.taobao|cn-acs\.m\.cainiao)\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(batch\.show\.v2|index|mshow)\.cn/i then reject_dict(200)
+
+request if ${url} ~= /^https:\/\/(cn-acs\.m|nbopen-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.nbopen\.miniapp\.recommend\.cpc\.cn/i then reject_dict(200)
+
+request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbmensa\.research\.researchservice\.(acquire|event|close)\.cn/i then reject_dict(200)
+
+request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.tabbar\.marketing\.get\.cn/i then reject_dict(200)
+
+request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.com\.cainiao\.cnactivitycenter/i then reject_dict(200)
+
+request if ${url} ~= /^https:\/\/(cn-acs\.m|cncreditmarket-mtop)\.cainiao\.com\/gw\/mtop\.com\.cainiao\.cncreditmarket\.hit\.getactivityhit\.cn/i then reject_dict(200)
+
 [MitM]
-hostname=netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com, tenant1-bff-mtop.cainiao.com
+hostname=netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com, tenant1-bff-mtop.cainiao.com, guide-acs.m.taobao.com, nbopen-mtop.cainiao.com, cncreditmarket-mtop.cainiao.com
