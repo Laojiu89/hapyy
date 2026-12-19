@@ -9,7 +9,7 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Cainiao.png
-#!date=2026-10-02 13:57:49
+#!date=2026-12-19 20:14:00
 
 [Rewrite]
 request if ${url} ~= /^https:\/\/nbcps-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn/i then reject(404)
@@ -19,13 +19,13 @@ request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.adk
 
 request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show/i then reject(404)
 
-response if ${url} ~= /^https:\/\/(cn-acs\.m|e2e-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch/i then response.json.jq("del(.data.data.data.mainSearch.bizData.searchContents, .data.data.data.operationList)")
+response if ${url} ~= /^https:\/\/(cn-acs\.m|e2e-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch/i then response.json.jq("if (.data.data|type)==\"array\" then .data.data |= map(if .config.type==\"banner_area_2025\" then (if (.data.data.items|type)==\"array\" then .data.data.items=[] else . end) elif .config.type==\"icons_2025\" then (if (.data.icon.data.data.items|type)==\"array\" then .data.icon.data.data.items |= map(select(.materialContentMapper.key | IN(\"pick_up\",\"send_mail\",\"tcss\",\"cnhs\",\"cnww\",\"thjj_sy\",\"merchant_mail\"))) else . end) | (if (.data.bubble.data.data.items|type)==\"array\" then .data.bubble.data.data.items=[] else . end) elif .config.type==\"search_2025\" then (if (.data.search.data.data.items|type)==\"array\" then .data.search.data.data.items |= map(.materialContentMapper.promotionHintText=\"请输入要查询的运单号\" | .materialContentMapper.hintText=\"请输入要查询的运单号\") else . end) else . end) elif (.data.data|type)==\"object\" then del(.data.data.banner,.data.data.activity,.data.data.vip) | (if (.data.data.data|type)==\"object\" then del(.data.data.data.mainSearch.bizData.searchContents,.data.data.data.operationList) else . end) else . end")
 
-response if ${url} ~= /^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn/i then response.json.jq("del(.data.data.banner, .data.data.activity, .data.data.vip)")
-
-response if ${url} ~= /^https:\/\/longquan-mtop\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn/i then response.json.jq("del(.data.result.placeContentMap[\"780001\"].contentList)")
+response if ${url} ~= /^https:\/\/longquan-mtop\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn/i then response.json.jq("del(.data.result.placeContentMap[\"780001\"].contentList,.data.result.placeContentMap[\"2768001\"].contentList,.data.result.placeContentMap[\"788001\"].contentList,.data.result.placeContentMap[\"788002\"].contentList,.data.result.placeContentMap[\"800001\"].contentList,.data.result.placeContentMap[\"1416001\"].contentList,.data.result.placeContentMap[\"1692001\"].contentList,.data.result.placeContentMap[\"2976001\"].contentList,.data.result.placeContentMap[\"796001\"].contentList,.data.result.placeContentMap[\"1776001\"].contentList,.data.result.placeContentMap[\"856001\"].contentList,.data.result.placeContentMap[\"2968001\"].contentList)")
 
 response if ${url} ~= /^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads/i then response.json.jq("if .data.result[0].materialId == \"39017\" then . else .data = {} end")
 
+response if ${url} ~= /^https:\/\/tenant1-bff-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.bff\.engine\.station\.capcaity/i then response.json.jq("del(.data.model.config[\"1412\"])")
+
 [MitM]
-hostname=netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com
+hostname=netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com, tenant1-bff-mtop.cainiao.com
