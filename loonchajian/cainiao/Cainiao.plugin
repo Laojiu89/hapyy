@@ -1,0 +1,21 @@
+#!name=菜鸟去开屏和商品推荐
+#!desc=屏蔽菜鸟开屏广告和全部包裹页下方商品推荐（2026-12-21 抓包实测版）
+#!author=猫猫
+#!tag=去广告
+#!date=2026-12-21 07:25
+
+[Rule]
+# 拦菜鸟的 HTTPDNS，逼它走域名接口，否则广告接口被藏在直连 IP 后面拦不到
+AND,((USER-AGENT,Cainiao4iPhone*),(DOMAIN,amdc.m.taobao.com)),REJECT
+AND,((USER-AGENT,Cainiao4iPhone*),(IP-CIDR,119.29.29.98/32,no-resolve)),REJECT
+
+[Rewrite]
+# 开屏广告
+request if ${url} ~= /^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index/i then reject(404)
+request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show/i then reject(404)
+response if ${url} ~= /^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads/i then response.json.jq("if .data.result[0].materialId == \"39017\" then . else .data = {} end")
+# 全部包裹页下方商品推荐（商品瀑布流）
+request if ${url} ~= /^https:\/\/nbcps-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn/i then reject(404)
+
+[MitM]
+hostname = netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com
