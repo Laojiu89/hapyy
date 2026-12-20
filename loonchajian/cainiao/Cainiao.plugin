@@ -4,7 +4,7 @@
 #!author=猫猫
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Cainiao.png
 #!tag=去广告
-#!date=2026-12-21 07:35
+#!date=2026-12-21 07:55
 
 [Rule]
 # 拦菜鸟 QUIC/UDP，逼 MTOP 回落带域名的 TCP/HTTPS，否则广告接口看不见也拦不到
@@ -47,6 +47,20 @@ IP-CIDR6,2408:4003:1f40::11b/128,REJECT,no-resolve
 IP-CIDR6,2408:4003:1f40::126/128,REJECT,no-resolve
 IP-CIDR6,2408:4003:1f40::1b2/128,REJECT,no-resolve
 
+# 第三方广告 SDK（优量汇/穿山甲开屏）
+DOMAIN-SUFFIX,gdt.qq.com,REJECT-DROP
+DOMAIN-SUFFIX,e.qq.com,REJECT-DROP
+DOMAIN-SUFFIX,gdtimg.com,REJECT-DROP
+DOMAIN-SUFFIX,ugdtimg.com,REJECT-DROP
+DOMAIN,us.l.qq.com,REJECT-DROP
+DOMAIN,tdid.m.qq.com,REJECT-DROP
+DOMAIN-KEYWORD,pangolin-sdk-toutiao,REJECT-DROP
+DOMAIN-KEYWORD,pglstatp-toutiao,REJECT-DROP
+DOMAIN-KEYWORD,pangolin-dsp-toutiao,REJECT-DROP
+DOMAIN,ad.zijieapi.com,REJECT-DROP
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT-DROP
+DOMAIN-SUFFIX,adkwai.com,REJECT-DROP
+
 [Rewrite]
 # 开屏广告 + 首页瀑布流（按响应 .api 分流，设置页资源 39017/1329 保留）
 response if ${url} ~= /^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads/i then response.json.jq("if (type == \"object\") then if ((.api? // \"\") | tostring | startswith(\"mtop.cainiao.guoguo.nbnetflow.ads.index\")) then .data = {\"result\":[]} elif (((.data?.result?[0]?.materialId? // \"\") | tostring) != \"39017\" and ((.data?.result?[0]?.pitId? // \"\") | tostring) != \"1329\") then .data = {} else . end else . end")
@@ -54,5 +68,12 @@ request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guo
 # 全部包裹页下方商品推荐（商品瀑布流组件改隐藏）
 response if ${url} ~= /^https:\/\/nbcps-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn/i then response.json.jq("if type == \"object\" then .data = {\"component\":{\"properties\":{\"visible\":\"false\"},\"type\":\"nbcps\"}} else . end")
 
+# 我的页热门活动/横幅
+response if ${url} ~= /^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn/i then response.json.jq("if (type == \"object\" and (.data | type) == \"object\" and (.data.data | type) == \"object\") then .data.data |= del(.banner, .activity, .vip) else . end")
+# 首页运营模块/搜索推广词
+response if ${url} ~= /^https:\/\/(cn-acs\.m|e2e-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?!\.cn)/i then response.json.jq("del(.data.data.data.mainSearch.bizData.searchContents, .data.data.data.operationList)")
+# 发现页固定资源位
+response if ${url} ~= /^https:\/\/longquan-mtop\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn/i then response.json.jq("del(.data.result.placeContentMap[\"780001\"].contentList)")
+
 [MitM]
-hostname = netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com
+hostname = netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com
