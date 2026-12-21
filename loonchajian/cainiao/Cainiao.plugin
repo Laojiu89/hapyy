@@ -4,7 +4,7 @@
 #!author=猫猫
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Cainiao.png
 #!tag=去广告
-#!date=2026-12-21 08:45
+#!date=2026-12-21 09:40
 
 [Rule]
 # 拦菜鸟 QUIC/UDP，逼 MTOP 回落带域名的 TCP/HTTPS，否则广告接口看不见也拦不到
@@ -42,6 +42,9 @@ response if ${url} ~= /^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app
 response if ${url} ~= /^https:\/\/(cn-acs\.m|e2e-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?!\.cn)/i then response.json.jq("del(.data.data.data.mainSearch.bizData.searchContents, .data.data.data.operationList)")
 # 发现页固定资源位
 response if ${url} ~= /^https:\/\/longquan-mtop\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn/i then response.json.jq("del(.data.result.placeContentMap[\"780001\"].contentList)")
+
+# 去掉底部「发现」按钮（tab 配置 pitId 2242 = hudong）
+response if ${url} ~= /^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?!\.cn)/i then response.json.jq("if (.data.data | type) == \"object\" then del(.data.data[\"2242\"]) else . end")
 
 [MitM]
 hostname = netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com
