@@ -4,15 +4,14 @@
 #!author=猫猫
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Cainiao.png
 #!tag=去广告
-#!date=2026-12-21 07:55
+#!date=2026-12-21 08:35
 
 [Rule]
 # 拦菜鸟 QUIC/UDP，逼 MTOP 回落带域名的 TCP/HTTPS，否则广告接口看不见也拦不到
 AND,((DOMAIN-SUFFIX,cainiao.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 # 拦菜鸟 HTTPDNS，逼它走域名接口
 AND,((USER-AGENT,Cainiao4iPhone*),(DOMAIN,amdc.m.taobao.com)),REJECT
-AND,((USER-AGENT,Cainiao4iPhone*),(IP-CIDR,119.29.29.98/32,no-resolve)),REJECT
-DOMAIN,dypnsapi.aliyuncs.com,REJECT
+AND,((USER-AGENT,Cainiao4iPhone*),(DOMAIN,dypnsapi.aliyuncs.com)),REJECT
 # 菜鸟 MTOP 直连 IP 通道（Anycast VIP），拦掉迫使回落域名 HTTPS
 IP-CIDR,203.119.204.170/32,REJECT,no-resolve
 IP-CIDR,203.119.238.19/32,REJECT,no-resolve
@@ -47,19 +46,6 @@ IP-CIDR6,2408:4003:1f40::11b/128,REJECT,no-resolve
 IP-CIDR6,2408:4003:1f40::126/128,REJECT,no-resolve
 IP-CIDR6,2408:4003:1f40::1b2/128,REJECT,no-resolve
 
-# 第三方广告 SDK（优量汇/穿山甲开屏）
-DOMAIN-SUFFIX,gdt.qq.com,REJECT-DROP
-DOMAIN-SUFFIX,e.qq.com,REJECT-DROP
-DOMAIN-SUFFIX,gdtimg.com,REJECT-DROP
-DOMAIN-SUFFIX,ugdtimg.com,REJECT-DROP
-DOMAIN,us.l.qq.com,REJECT-DROP
-DOMAIN,tdid.m.qq.com,REJECT-DROP
-DOMAIN-KEYWORD,pangolin-sdk-toutiao,REJECT-DROP
-DOMAIN-KEYWORD,pglstatp-toutiao,REJECT-DROP
-DOMAIN-KEYWORD,pangolin-dsp-toutiao,REJECT-DROP
-DOMAIN,ad.zijieapi.com,REJECT-DROP
-DOMAIN-SUFFIX,ctobsnssdk.com,REJECT-DROP
-DOMAIN-SUFFIX,adkwai.com,REJECT-DROP
 
 [Rewrite]
 # 开屏广告 + 首页瀑布流（按响应 .api 分流，设置页资源 39017/1329 保留）
