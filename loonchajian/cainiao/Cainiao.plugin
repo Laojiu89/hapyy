@@ -4,7 +4,7 @@
 #!author=猫猫
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Cainiao.png
 #!tag=去广告
-#!date=2026-12-21 08:40
+#!date=2026-12-21 08:45
 
 [Rule]
 # 拦菜鸟 QUIC/UDP，逼 MTOP 回落带域名的 TCP/HTTPS，否则广告接口看不见也拦不到
@@ -12,11 +12,21 @@ AND,((DOMAIN-SUFFIX,cainiao.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 # 拦菜鸟 HTTPDNS，逼它走域名接口
 AND,((USER-AGENT,Cainiao4iPhone*),(DOMAIN,amdc.m.taobao.com)),REJECT
 AND,((USER-AGENT,Cainiao4iPhone*),(DOMAIN,dypnsapi.aliyuncs.com)),REJECT
-# 菜鸟 MTOP 直连 IP 通道（Anycast VIP），拦掉迫使回落域名 HTTPS
-IP-CIDR,203.119.204.170/32,REJECT,no-resolve
-IP-CIDR,203.119.238.19/32,REJECT,no-resolve
-IP-CIDR,203.119.252.75/32,REJECT,no-resolve
-IP-CIDR,203.119.252.113/32,REJECT,no-resolve
+# 菜鸟 MTOP 直连 IP 通道（Anycast VIP 网段，IP 会轮换，按网段拦迫使回落域名 HTTPS）
+IP-CIDR,203.119.204.0/24,REJECT,no-resolve
+IP-CIDR,203.119.212.0/23,REJECT,no-resolve
+IP-CIDR,203.119.238.0/24,REJECT,no-resolve
+IP-CIDR,203.119.252.0/24,REJECT,no-resolve
+IP-CIDR,59.82.113.0/24,REJECT,no-resolve
+IP-CIDR,59.82.132.0/24,REJECT,no-resolve
+IP-CIDR,47.246.72.0/24,REJECT,no-resolve
+IP-CIDR,47.246.136.0/23,REJECT,no-resolve
+IP-CIDR,47.246.174.0/24,REJECT,no-resolve
+IP-CIDR,47.246.181.0/24,REJECT,no-resolve
+IP-CIDR6,2408:4001:f00::/40,REJECT,no-resolve
+IP-CIDR6,2408:4003:1f40::/44,REJECT,no-resolve
+IP-CIDR6,2401:b180:7003::/48,REJECT,no-resolve
+IP-CIDR6,2401:b180:91f0::/48,REJECT,no-resolve
 
 
 [Rewrite]
