@@ -1,0 +1,14 @@
+#!name = IP4P 端口变化刷新
+#!desc = 检测 IP4P 记录,端口/IP 变化时自动刷新订阅。信息在参数里本地填写。
+#!author = KK
+#!loon_version = 3.5.1(983)
+
+[Argument]
+domain = input, "", tag=IP4P 域名, desc=IP4P 域名
+sub_name = input, "", tag=订阅名, desc=要刷新的订阅名
+token = input, "", tag=MCP Token, desc=Loon MCP 授权 Key
+notify = switch, true, tag=刷新通知
+
+[Script]
+cron "*/1 * * * *" then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@fbfc4aeb1e16269b450826f22bad3e30880db741/loonchajian/ip4p-watch/ip4p_watch.js", {${domain}, ${sub_name}, ${token}, ${notify}}) with tag="IP4P 端口变化刷新", timeout=60
+generic then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@fbfc4aeb1e16269b450826f22bad3e30880db741/loonchajian/ip4p-watch/ip4p_watch.js", {${domain}, ${sub_name}, ${token}, ${notify}}) with tag="IP4P 端口检测(手动)", timeout=60
