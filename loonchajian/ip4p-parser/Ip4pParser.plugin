@@ -1,0 +1,15 @@
+#!name = IP4P 节点解析器
+#!desc = 解析 IP4P 节点订阅的资源解析器。刷新时从 IP4P 记录取最新端口拼节点。节点信息在参数里本地填写。
+#!author = KK
+#!loon_version = 3.5.1(983)
+#!type = parser
+
+[Argument]
+domain = input, "", tag=IP4P 域名, desc=IP4P 域名
+uuid = input, "", tag=节点 UUID, desc=vmess uuid
+node_name = input, "Home", tag=节点名, desc=生成的节点名
+host = input, "", tag=WS Host, desc=ws host
+path = input, "/", tag=WS Path, desc=ws path
+
+[Script]
+generic then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@d216882bc9d11559856358e2942c0a535b4bd2bd/loonchajian/ip4p-parser/ip4p_parser.js", {${domain}, ${uuid}, ${node_name}, ${host}, ${path}}) with tag="IP4P 节点解析器", timeout=60
