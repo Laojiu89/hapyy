@@ -8,7 +8,7 @@ function build(port) {
     '?path=/&remarks=' + encodeURIComponent(name) +
     '&obfsParam=' + encodeURIComponent('{"Host":"www.baidu.com"}') +
     '&obfs=websocket&udp=1&alterId=0';
-  $done(btoa(uri));
+  $done({ content: btoa(uri) });
 }
 $httpClient.get({
   url: 'https://cloudflare-dns.com/dns-query?name=' + domain + '&type=AAAA',
