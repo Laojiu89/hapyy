@@ -1,0 +1,8 @@
+#!name = 回家节点解析器
+#!desc = 专门解析回家 IP4P 节点订阅的资源解析器,不用 Sub-Store 解析器。
+#!author = KK
+#!loon_version = 3.5.1(983)
+#!type = parser
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/Laojiu89/hapyy/main/loonchajian/home-parser/home_parser.js,tag=回家节点解析器,timeout=60
