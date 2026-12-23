@@ -1,4 +1,5 @@
-// IP4P 节点解析器: 从 IP4P AAAA 记录解出 IP+端口,拼 vmess 节点行
+// IP4P 节点解析器: 从 IP4P AAAA 记录解出 IP+端口拼 vmess 节点,
+// 如填了 sub_url,再拉取订阅内容合并其中的其他节点(如 IPv6 节点)
 // 所有节点信息由插件参数在本地填写,脚本不含任何个人信息
 const args = typeof $argument !== 'undefined' && $argument ? $argument : {};
 const domain = args.domain || '';
@@ -6,9 +7,28 @@ const uuid = args.uuid || '';
 const name = args.node_name || 'Home';
 const host = args.host || '';
 const path = args.path || '/';
-function build(ip, port) {
-  $done(name + ' = vmess,' + ip + ',' + port + ',none,"' + uuid +
-    '",transport=ws,alterId=0,path=' + path + ',host=' + host + ',over-tls=false,udp=true');
+const subUrl = args.sub_url || '';
+function nodeLine(ip, port) {
+  return name + ' = vmess,' + ip + ',' + port + ',none,"' + uuid +
+    '",transport=ws,alterId=0,path=' + path + ',host=' + host + ',over-tls=false,udp=true';
+}
+function extraNodes(content) {
+  let text = String(content || '').trim();
+  if (!text) return [];
+  if (!text.includes('=') && /^[A-Za-z0-9+/=\s]+$/.test(text)) {
+    try { text = atob(text.replace(/\s/g, '')); } catch (e) {}
+  }
+  return text.split(/\r?\n/).map(s => s.trim())
+    .filter(s => s.includes(' = ') && !s.startsWith(name + ' ='));
+}
+function finish(line) {
+  if (!subUrl) { $done(line); return; }
+  try {
+    $httpClient.get({ url: subUrl, timeout: 15 }, (err, resp, data) => {
+      const extra = err ? [] : extraNodes(data);
+      $done([line].concat(extra).join('\n'));
+    });
+  } catch (e) { $done(line); }
 }
 try {
   $dns.query({ domain: domain, type: 'AAAA' }, (err, records) => {
@@ -23,6 +43,6 @@ try {
         ip = (hi >> 8) + '.' + (hi & 255) + '.' + (lo >> 8) + '.' + (lo & 255);
       }
     } catch (e) {}
-    build(ip, port);
+    finish(nodeLine(ip, port));
   });
-} catch (e) { build(domain, 0); }
+} catch (e) { finish(nodeLine(domain, 0)); }
