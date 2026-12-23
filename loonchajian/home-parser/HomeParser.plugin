@@ -5,4 +5,4 @@
 #!type = parser
 
 [Script]
-generic script-path=https://raw.githubusercontent.com/Laojiu89/hapyy/main/loonchajian/home-parser/home_parser.js?v=3,tag=回家节点解析器,timeout=60
+generic then script("https://raw.githubusercontent.com/Laojiu89/hapyy/main/loonchajian/home-parser/home_parser.js?v=4") with tag="回家节点解析器", timeout=60
