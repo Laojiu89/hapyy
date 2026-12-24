@@ -1,34 +1,27 @@
-// IP4P 节点解析器: 从 IP4P AAAA 记录解出 IP+端口拼 vmess 节点,
-// 如填了 sub_url,再拉取订阅内容合并其中的其他节点(如 IPv6 节点)
+// IP4P 节点解析器: 从 IP4P AAAA 记录解出 IP+端口,按所选协议拼节点行
 // 所有节点信息由插件参数在本地填写,脚本不含任何个人信息
 const args = typeof $argument !== 'undefined' && $argument ? $argument : {};
 const domain = args.domain || '';
-const uuid = args.uuid || '';
+const secret = args.uuid || '';
 const name = args.node_name || 'Home';
 const host = args.host || '';
 const path = args.path || '/';
-const subUrl = args.sub_url || '';
+const protocol = String(args.protocol || 'vmess').toLowerCase();
+const tls = args.tls === true || args.tls === 'true';
 function nodeLine(ip, port) {
-  return name + ' = vmess,' + ip + ',' + port + ',none,"' + uuid +
-    '",transport=ws,alterId=0,path=' + path + ',host=' + host + ',over-tls=false,udp=true';
-}
-function extraNodes(content) {
-  let text = String(content || '').trim();
-  if (!text) return [];
-  if (!text.includes('=') && /^[A-Za-z0-9+/=\s]+$/.test(text)) {
-    try { text = atob(text.replace(/\s/g, '')); } catch (e) {}
+  if (protocol === 'vless') {
+    return name + ' = vless,' + ip + ',' + port + ',"' + secret +
+      '",transport=ws,path=' + path + ',host=' + host + ',over-tls=' + tls + ',udp=true';
   }
-  return text.split(/\r?\n/).map(s => s.trim())
-    .filter(s => s.includes(' = ') && !s.startsWith(name + ' ='));
-}
-function finish(line) {
-  if (!subUrl) { $done(line); return; }
-  try {
-    $httpClient.get({ url: subUrl, timeout: 15 }, (err, resp, data) => {
-      const extra = err ? [] : extraNodes(data);
-      $done([line].concat(extra).join('\n'));
-    });
-  } catch (e) { $done(line); }
+  if (protocol === 'ss' || protocol === 'shadowsocks') {
+    return name + ' = shadowsocks,' + ip + ',' + port + ',aes-128-gcm,"' + secret + '",udp=true';
+  }
+  if (protocol === 'trojan') {
+    return name + ' = trojan,' + ip + ',' + port + ',"' + secret +
+      '",transport=ws,path=' + path + ',host=' + host + ',over-tls=true,udp=true';
+  }
+  return name + ' = vmess,' + ip + ',' + port + ',none,"' + secret +
+    '",transport=ws,alterId=0,path=' + path + ',host=' + host + ',over-tls=' + tls + ',udp=true';
 }
 try {
   $dns.query({ domain: domain, type: 'AAAA' }, (err, records) => {
@@ -43,6 +36,6 @@ try {
         ip = (hi >> 8) + '.' + (hi & 255) + '.' + (lo >> 8) + '.' + (lo & 255);
       }
     } catch (e) {}
-    finish(nodeLine(ip, port));
+    $done(nodeLine(ip, port));
   });
-} catch (e) { finish(nodeLine(domain, 0)); }
+} catch (e) { $done(nodeLine(domain, 0)); }

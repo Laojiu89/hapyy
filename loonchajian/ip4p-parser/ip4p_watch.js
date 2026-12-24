@@ -1,38 +1,34 @@
-// IP4P 端口变化检测: 查 IP4P 记录,端口/IP 变了才刷新订阅
+// IP4P 定时探针: 每 5 分钟测一次节点,不通才刷新订阅(省电:正常时只测速不刷新)
 // 节点信息与 token 由插件参数在本地填写,脚本不含个人信息
 const args = typeof $argument !== 'undefined' && $argument ? $argument : {};
-const domain = args.domain || '';
+const nodeName = args.node_name || '';
 const subName = args.sub_name || '';
 const token = args.token || '';
 const notify = args.notify !== false && args.notify !== 'false';
-function done() { $done(); }
-function refresh(cur) {
+function mcp(name, arguments_, cb) {
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
-    params: { name: 'loon_node_subscription_refresh', arguments: { name: subName } } });
+    params: { name: name, arguments: arguments_ } });
   $httpClient.post({ url: 'http://127.0.0.1:9270/mcp',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-    body: body }, (err, resp, data) => {
-    $persistentStore.write(cur, 'ip4p_last');
-    if (notify) $notification.post('IP4P 端口变化', '已刷新订阅: ' + subName, err ? String(err) : '新端口已生效');
-    done();
-  });
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token,
+      'Host': '127.0.0.1:9270' },
+    body: body }, cb);
 }
 try {
-  $dns.query({ domain: domain, type: 'AAAA' }, (err, records) => {
-    let cur = '';
+  mcp('loon_benchmark_node', { node: nodeName }, (err, resp, data) => {
+    let ok = false;
     try {
-      for (const a of (records.answers || [])) {
-        const raw = String(a.value);
-        if (!raw.startsWith('2001')) continue;
-        const parts = raw.replace('::', ':0:0:0:0:').split(':');
-        const port = parseInt(parts[5] || '0', 16);
-        const hi = parseInt(parts[6] || '0', 16), lo = parseInt(parts[7] || '0', 16);
-        cur = (hi >> 8) + '.' + (hi & 255) + '.' + (lo >> 8) + '.' + (lo & 255) + ':' + port;
-      }
+      const d = JSON.parse(data);
+      const sc = d.result && d.result.structuredContent;
+      ok = !!(sc && sc.result === 'success');
     } catch (e) {}
-    if (!cur) { done(); return; }
-    const last = $persistentStore.read('ip4p_last');
-    if (!last) { $persistentStore.write(cur, 'ip4p_last'); done(); return; }
-    if (last !== cur) refresh(cur); else done();
+    if (ok) { $done(); return; }
+    const last = parseInt($persistentStore.read('ip4p_last_refresh') || '0', 10);
+    if (Date.now() - last < 10 * 60 * 1000) { $done(); return; }
+    $persistentStore.write(String(Date.now()), 'ip4p_last_refresh');
+    mcp('loon_node_subscription_refresh', { name: subName }, (err2) => {
+      if (notify) $notification.post('IP4P 节点探针', '节点不通,已刷新订阅: ' + subName,
+        err2 ? String(err2) : '刷新完成');
+      $done();
+    });
   });
-} catch (e) { done(); }
+} catch (e) { $done(); }
