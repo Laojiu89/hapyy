@@ -1,20 +1,21 @@
 #!name = IP4P 节点解析器
-#!desc = 解析 IP4P 节点订阅的资源解析器,端口/IP 变化时自动刷新订阅。节点信息在参数里本地填写。
+#!desc = 解析 IP4P 节点订阅,支持 vmess/vless/ss/trojan;定时探针测节点,断了自动刷新。节点信息在参数里本地填写。
 #!author = KK
 #!loon_version = 3.5.1(983)
 #!type = parser
 
 [Argument]
+protocol = select, "vmess", "vless", "ss", "trojan", tag=协议
 domain = input, "", tag=IP4P 域名, desc=IP4P 域名
-uuid = input, "", tag=节点 UUID, desc=vmess uuid
+uuid = input, "", tag=UUID/密码, desc=vmess/vless 填 uuid,ss/trojan 填密码
 node_name = input, "Home", tag=节点名, desc=生成的节点名
 host = input, "", tag=WS Host, desc=ws host
 path = input, "/", tag=WS Path, desc=ws path
-sub_url = input, "", tag=Sub 订阅地址, desc=可选,拉取合并其他节点(如 IPv6)
-sub_name = input, "", tag=订阅名, desc=端口变化时要刷新的订阅名
+tls = switch, false, tag=TLS
+sub_name = input, "", tag=订阅名, desc=探针刷新目标订阅名
 token = input, "", tag=MCP Token, desc=Loon MCP 授权 Key
 notify = switch, true, tag=刷新通知
 
 [Script]
-generic then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@cec1e7d43623f21ef4bc9e72b6698473fa1b60ce/loonchajian/ip4p-parser/ip4p_parser.js", {${domain}, ${uuid}, ${node_name}, ${host}, ${path}, ${sub_url}}) with tag="IP4P 节点解析器", timeout=60
-cron "*/1 * * * *" then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@acd89741ac03d5ef5aaec29c663796dcc94276e4/loonchajian/ip4p-parser/ip4p_watch.js", {${domain}, ${sub_name}, ${token}, ${notify}}) with tag="IP4P 端口变化刷新", timeout=60
+generic then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@b9fc1d5546adb980b782740c479e7e3ed178c5c1/loonchajian/ip4p-parser/ip4p_parser.js", {${protocol}, ${domain}, ${uuid}, ${node_name}, ${host}, ${path}, ${tls}}) with tag="IP4P 节点解析器", timeout=60
+cron "*/5 * * * *" then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@b9fc1d5546adb980b782740c479e7e3ed178c5c1/loonchajian/ip4p-parser/ip4p_watch.js", {${node_name}, ${sub_name}, ${token}, ${notify}}) with tag="IP4P 节点探针", timeout=60
