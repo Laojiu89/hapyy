@@ -1,5 +1,5 @@
 #!name = IP4P 节点解析器
-#!desc = 解析 IP4P 节点订阅,支持 vmess/vless/ss/trojan;定时探针测节点,断了自动刷新。节点信息在参数里本地填写。
+#!desc = 解析 IP4P 节点订阅,支持 vmess/vless/ss/trojan,每种协议填各自参数;定时探针测节点,断了自动刷新。节点信息在参数里本地填写。
 #!author = KK
 #!loon_version = 3.5.1(983)
 #!type = parser
@@ -7,15 +7,24 @@
 [Argument]
 protocol = select, "vmess", "vless", "ss", "trojan", tag=协议
 domain = input, "", tag=IP4P 域名, desc=IP4P 域名
-uuid = input, "", tag=UUID/密码, desc=vmess/vless 填 uuid,ss/trojan 填密码
 node_name = input, "Home", tag=节点名, desc=生成的节点名
-host = input, "", tag=WS Host, desc=ws host
-path = input, "/", tag=WS Path, desc=ws path
-tls = switch, false, tag=TLS
+vmess_uuid = input, "", tag=vmess UUID
+vmess_host = input, "", tag=vmess WS Host
+vmess_path = input, "/", tag=vmess WS Path
+vmess_tls = switch, false, tag=vmess TLS
+vless_uuid = input, "", tag=vless UUID
+vless_host = input, "", tag=vless WS Host
+vless_path = input, "/", tag=vless WS Path
+vless_tls = switch, false, tag=vless TLS
+ss_method = select, "aes-128-gcm", "aes-256-gcm", "chacha20-ietf-poly1305", tag=ss 加密方式
+ss_password = input, "", tag=ss 密码
+trojan_password = input, "", tag=trojan 密码
+trojan_host = input, "", tag=trojan WS Host
+trojan_path = input, "/", tag=trojan WS Path
 sub_name = input, "", tag=订阅名, desc=探针刷新目标订阅名
-token = input, "", tag=MCP Token, desc=Loon MCP 授权 Key
+token = input, "", tag=MCP Token, desc=探针刷新用,Loon MCP 授权 Key
 notify = switch, true, tag=刷新通知
 
 [Script]
-generic then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@b9fc1d5546adb980b782740c479e7e3ed178c5c1/loonchajian/ip4p-parser/ip4p_parser.js", {${protocol}, ${domain}, ${uuid}, ${node_name}, ${host}, ${path}, ${tls}}) with tag="IP4P 节点解析器", timeout=60
+generic then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@f696d8b977063df04d5392565bd18769c1ea6348/loonchajian/ip4p-parser/ip4p_parser.js", {${protocol}, ${domain}, ${node_name}, ${vmess_uuid}, ${vmess_host}, ${vmess_path}, ${vmess_tls}, ${vless_uuid}, ${vless_host}, ${vless_path}, ${vless_tls}, ${ss_method}, ${ss_password}, ${trojan_password}, ${trojan_host}, ${trojan_path}}) with tag="IP4P 节点解析器", timeout=60
 cron "*/5 * * * *" then script("https://cdn.jsdelivr.net/gh/Laojiu89/hapyy@b9fc1d5546adb980b782740c479e7e3ed178c5c1/loonchajian/ip4p-parser/ip4p_watch.js", {${node_name}, ${sub_name}, ${token}, ${notify}}) with tag="IP4P 节点探针", timeout=60
