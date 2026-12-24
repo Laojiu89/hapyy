@@ -91,7 +91,7 @@ function viaDns() {
 }
 // $dns 有长缓存会拿到旧记录,优先 DoH 查最新,失败再走 $dns
 try {
-  $httpClient.get({ url: 'https://dns.alidns.com/resolve?name=' + domain + '&type=AAAA', timeout: 10 },
+  $httpClient.get({ url: 'https://dns.alidns.com/resolve?name=' + domain + '&type=AAAA', timeout: 10000 },
     (err, resp, data) => {
       try {
         const d = JSON.parse(data);
