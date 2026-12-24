@@ -82,6 +82,7 @@ try {
         ip = (hi >> 8) + '.' + (hi & 255) + '.' + (lo >> 8) + '.' + (lo & 255);
       }
     } catch (e) {}
+    console.log('IP4P parser ip=' + ip + ' port=' + port);
     $done(build(ip, port));
   });
 } catch (e) { $done(build(domain, 0)); }
