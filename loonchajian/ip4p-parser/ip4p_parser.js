@@ -75,33 +75,24 @@ function decode(raw) {
   const hi = parseInt(parts[6] || '0', 16), lo = parseInt(parts[7] || '0', 16);
   return [(hi >> 8) + '.' + (hi & 255) + '.' + (lo >> 8) + '.' + (lo & 255), port];
 }
-function viaDns() {
+// 禁用缓存: 只走 DoH 查最新记录(阿里+Cloudflare 双查),不用 $dns 本地缓存
+function doh(url, headers, next) {
   try {
-    $dns.query({ domain: domain, type: 'AAAA' }, (err, records) => {
-      let ip = domain, port = 0;
-      try {
-        for (const a of (records.answers || [])) {
-          if (!String(a.value).startsWith('2001')) continue;
-          [ip, port] = decode(a.value);
-        }
-      } catch (e) {}
-      $done(build(ip, port));
-    });
-  } catch (e) { $done(build(domain, 0)); }
+    $httpClient.get({ url: url, timeout: 10000, headers: headers || {} },
+      (err, resp, data) => {
+        try {
+          const d = JSON.parse(data);
+          for (const a of (d.Answer || [])) {
+            if (!String(a.data).startsWith('2001')) continue;
+            const [ip, port] = decode(a.data);
+            $done(build(ip, port));
+            return;
+          }
+        } catch (e) {}
+        next();
+      });
+  } catch (e) { next(); }
 }
-// $dns 有长缓存会拿到旧记录,优先 DoH 查最新,失败再走 $dns
-try {
-  $httpClient.get({ url: 'https://dns.alidns.com/resolve?name=' + domain + '&type=AAAA', timeout: 10000 },
-    (err, resp, data) => {
-      try {
-        const d = JSON.parse(data);
-        for (const a of (d.Answer || [])) {
-          if (!String(a.data).startsWith('2001')) continue;
-          const [ip, port] = decode(a.data);
-          $done(build(ip, port));
-          return;
-        }
-      } catch (e) {}
-      viaDns();
-    });
-} catch (e) { viaDns(); }
+doh('https://dns.alidns.com/resolve?name=' + domain + '&type=AAAA', null, () =>
+  doh('https://cloudflare-dns.com/dns-query?name=' + domain + '&type=AAAA',
+    { 'accept': 'application/dns-json' }, () => $done(build(domain, 0))));
