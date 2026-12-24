@@ -69,20 +69,39 @@ function build(ip, port) {
   } catch (e) {}
   return name + ' = vmess,' + ip + ',' + port + ',none,"",transport=ws,alterId=0,path=/,host=,over-tls=false,udp=true';
 }
+function decode(raw) {
+  const parts = String(raw).replace('::', ':0:0:0:0:').split(':');
+  const port = parseInt(parts[5] || '0', 16);
+  const hi = parseInt(parts[6] || '0', 16), lo = parseInt(parts[7] || '0', 16);
+  return [(hi >> 8) + '.' + (hi & 255) + '.' + (lo >> 8) + '.' + (lo & 255), port];
+}
+function viaDns() {
+  try {
+    $dns.query({ domain: domain, type: 'AAAA' }, (err, records) => {
+      let ip = domain, port = 0;
+      try {
+        for (const a of (records.answers || [])) {
+          if (!String(a.value).startsWith('2001')) continue;
+          [ip, port] = decode(a.value);
+        }
+      } catch (e) {}
+      $done(build(ip, port));
+    });
+  } catch (e) { $done(build(domain, 0)); }
+}
+// $dns 有长缓存会拿到旧记录,优先 DoH 查最新,失败再走 $dns
 try {
-  $dns.query({ domain: domain, type: 'AAAA' }, (err, records) => {
-    let ip = domain, port = 0;
-    try {
-      for (const a of (records.answers || [])) {
-        const raw = String(a.value);
-        if (!raw.startsWith('2001')) continue;
-        const parts = raw.replace('::', ':0:0:0:0:').split(':');
-        port = parseInt(parts[5] || '0', 16);
-        const hi = parseInt(parts[6] || '0', 16), lo = parseInt(parts[7] || '0', 16);
-        ip = (hi >> 8) + '.' + (hi & 255) + '.' + (lo >> 8) + '.' + (lo & 255);
-      }
-    } catch (e) {}
-    $notification.post('IP4P parser', ip + ':' + port, JSON.stringify(records).slice(0,200));
-    $done(build(ip, port));
-  });
-} catch (e) { $done(build(domain, 0)); }
+  $httpClient.get({ url: 'https://dns.alidns.com/resolve?name=' + domain + '&type=AAAA', timeout: 10 },
+    (err, resp, data) => {
+      try {
+        const d = JSON.parse(data);
+        for (const a of (d.Answer || [])) {
+          if (!String(a.data).startsWith('2001')) continue;
+          const [ip, port] = decode(a.data);
+          $done(build(ip, port));
+          return;
+        }
+      } catch (e) {}
+      viaDns();
+    });
+} catch (e) { viaDns(); }
