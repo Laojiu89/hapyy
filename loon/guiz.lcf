@@ -69,12 +69,12 @@ Talkatone = select,默认代理,美国手动节点,美国自动策略,img-url = 
 新加坡故障策略 = fallback,🇸🇬新加坡,interval = 600,max-timeout = 3000,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/SG.png
 
 [Remote Filter]
-🇭🇰香港 = NameRegex, FilterKey = "(?i)(港|HK|Hong)"
-🇹🇼台湾 = NameRegex, FilterKey = "(?i)(台|TW|Tai|中国)"
-🇯🇵日本 = NameRegex, FilterKey = "(?i)(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)"
-🇰🇷韩国 = NameRegex, FilterKey = "(?i)(KR|Korea|KOR|首尔|韩|韓)"
-🇺🇸美国 = NameRegex, FilterKey = "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)"
-🇸🇬新加坡 = NameRegex, FilterKey = "(?i)(新加坡|坡|狮城|SG|Singapore)"
+🇭🇰香港 = NameRegex, FilterKey = "(?i)(🇭🇰|港|HK|Hong)"
+🇹🇼台湾 = NameRegex, FilterKey = "(?i)(🇹🇼|台|TW|Tai|中国)"
+🇯🇵日本 = NameRegex, FilterKey = "(?i)(🇯🇵|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)"
+🇰🇷韩国 = NameRegex, FilterKey = "(?i)(🇰🇷|KR|Korea|KOR|首尔|韩|韓)"
+🇺🇸美国 = NameRegex, FilterKey = "(?i)(🇺🇸|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)"
+🇸🇬新加坡 = NameRegex, FilterKey = "(?i)(🇸🇬|新加坡|坡|狮城|SG|Singapore)"
 🌐全部 = NameRegex, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|邀请|好友|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
 
 [Rule]
